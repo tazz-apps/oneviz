@@ -65,6 +65,7 @@ Placeholder: Jan Kowalski / Salon Urody Kwiatkowski
 
 **[SHORT TEXT]** "Stanowisko / tytuł zawodowy"
 Required: YES
+Max characters: 40
 Placeholder: Doradca finansowy / Kosmetolog / Agent ubezpieczeniowy
 
 **[PHONE]** "Telefon"
@@ -115,10 +116,12 @@ Conditional: show if communication = "WhatsApp"
 
 **[SHORT TEXT]** "Usługa 1 — nazwa"
 Required: YES
+Max characters: 40
 Placeholder: Doradztwo kredytowe
 
 **[SHORT TEXT]** "Usługa 1 — dla kogo i efekt"
 Required: YES
+Max characters: 120
 Placeholder: Właściciele firm → kredyt w 2 tygodnie
 
 **[SHORT TEXT]** "Usługa 1 — cena (opcjonalnie)"
@@ -127,9 +130,11 @@ Placeholder: od 300 PLN / 150 PLN/h / wycena indywidualna
 
 **[SHORT TEXT]** "Usługa 2 — nazwa"
 Required: YES
+Max characters: 40
 
 **[SHORT TEXT]** "Usługa 2 — dla kogo i efekt"
 Required: YES
+Max characters: 120
 Placeholder: Osoby prywatne → najlepsza oferta z 20 banków
 
 **[SHORT TEXT]** "Usługa 2 — cena (opcjonalnie)"
@@ -138,9 +143,11 @@ Placeholder: od 300 PLN / 150 PLN/h / wycena indywidualna
 
 **[SHORT TEXT]** "Usługa 3 — nazwa"
 Required: YES
+Max characters: 40
 
 **[SHORT TEXT]** "Usługa 3 — dla kogo i efekt"
 Required: YES
+Max characters: 120
 Placeholder: Freelancerzy → kredyt bez umowy o pracę
 
 **[SHORT TEXT]** "Usługa 3 — cena (opcjonalnie)"
@@ -157,13 +164,16 @@ Placeholder: od 300 PLN / 150 PLN/h / wycena indywidualna
 
 **[SHORT TEXT]** "Powód 1"
 Required: YES
+Max characters: 120
 Placeholder: np. Jedyny certyfikowany doradca X w Krakowie
 
 **[SHORT TEXT]** "Powód 2"
 Required: YES
+Max characters: 120
 
 **[SHORT TEXT]** "Powód 3"
 Required: YES
+Max characters: 120
 
 ---
 
@@ -207,6 +217,7 @@ Placeholder: 200+
 
 **[SHORT TEXT]** "Ulubiony cytat lub motto (opcjonalnie)"
 Required: NO
+Max characters: 150
 Placeholder: "Jeśli twój nóż nie tnie — to znaczy, że czas na Pana Mnie." / cytat z książki / własne motto
 
 **[SHORT TEXT]** "Autor cytatu (opcjonalnie)"
@@ -220,17 +231,21 @@ Placeholder: Abraham Lincoln / własne
 
 **[LONG TEXT]** "Opinia 1 — treść"
 Required: NO
+Max characters: 200
 Placeholder: "Dzięki współpracy zaoszczędziłem 300 zł miesięcznie na kredycie..."
 
 **[SHORT TEXT]** "Opinia 1 — autor"
 Required: NO
+Max characters: 60
 Placeholder: Marek K., właściciel firmy budowlanej
 
 **[LONG TEXT]** "Opinia 2 — treść"
 Required: NO
+Max characters: 200
 
 **[SHORT TEXT]** "Opinia 2 — autor"
 Required: NO
+Max characters: 60
 
 ---
 
@@ -324,7 +339,11 @@ Option: Zgadzam się na pokazanie tej strony w portfolio OneViz
 ### THANK YOU PAGE (100%)
 
 > Dziękujemy! Wrócimy do Ciebie w ciągu 24 godzin z potwierdzeniem i harmonogramem.
-> Pytania? Napisz na WhatsApp: [Twój numer]
+>
+> **Jeden krok:** Proszę przesłać zdjęcie profilowe na WhatsApp: [Twój numer]
+> Wystarczy jedno dobre zdjęcie — resztą zajmiemy się my.
+>
+> Pytania? Napisz na ten sam numer.
 
 ---
 ---

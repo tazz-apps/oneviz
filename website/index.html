@@ -489,6 +489,53 @@
     @keyframes pulse-dot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.6; transform: scale(1.3); } }
     .btn-program { width: 100%; justify-content: center; font-size: 1rem; padding: 0.9rem; }
 
+    /* ── AI VALUE ── */
+    #ai-value { padding: 6rem 0; background: var(--bg-surface); }
+    .ai-value-header { text-align: center; margin-bottom: 3.5rem; }
+    .ai-value-tag {
+      display: inline-block; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--accent); background: rgba(59,130,246,0.12);
+      border: 1px solid rgba(59,130,246,0.25); border-radius: 20px;
+      padding: 0.3rem 0.85rem; margin-bottom: 1rem;
+    }
+    .ai-value-header .section-headline { color: var(--text-light); }
+    .ai-value-header .lead { margin-top: 0.75rem; max-width: 560px; margin-left: auto; margin-right: auto; }
+    .ai-features { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 3.5rem; }
+    .ai-feature {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: var(--radius); padding: 1.5rem;
+    }
+    .ai-feature-icon { font-size: 1.5rem; margin-bottom: 0.75rem; }
+    .ai-feature-title { font-size: 0.95rem; font-weight: 700; color: var(--text-light); margin-bottom: 0.4rem; }
+    .ai-feature-desc { font-size: 0.875rem; color: var(--text-muted); line-height: 1.65; }
+    .ai-table-wrap { overflow-x: auto; margin-bottom: 3rem; }
+    .ai-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .ai-table th {
+      text-align: left; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: var(--text-muted);
+      padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .ai-table th:not(:first-child) { text-align: center; }
+    .ai-table td {
+      padding: 0.9rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: var(--text-muted); vertical-align: top;
+    }
+    .ai-table td:first-child { color: var(--text-light); font-weight: 600; font-size: 0.875rem; }
+    .ai-table td:not(:first-child) { text-align: center; }
+    .ai-table td.old { color: #64748B; }
+    .ai-table td.new { color: var(--text-light); }
+    .ai-table tr:last-child td { border-bottom: none; }
+    .ai-table thead th:last-child { color: var(--accent); }
+    .ai-manifest {
+      text-align: center; max-width: 600px; margin: 0 auto;
+      padding: 2rem; background: rgba(59,130,246,0.06);
+      border: 1px solid rgba(59,130,246,0.2); border-radius: var(--radius-lg);
+    }
+    .ai-manifest p {
+      font-size: 1rem; color: var(--text-light); line-height: 1.7;
+    }
+    .ai-manifest p span { color: var(--text-muted); }
+
     /* ── FAQ ── */
     #faq { padding: 6rem 0; background: var(--bg-dark); }
     .faq-header { text-align: center; margin-bottom: 3rem; }
@@ -600,6 +647,22 @@
       .hero-visual { display: flex; }
       .form-grid { grid-template-columns: 1fr 1fr; }
     }
+
+    /* ── SCOPE ── */
+    #scope { background: var(--bg-subtle); padding: 5rem 0; }
+    #scope .scope-header { text-align: center; margin-bottom: 3rem; }
+    #scope .scope-tag { color: var(--accent); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; display: block; margin-bottom: 0.6rem; }
+    .scope-grid { display: grid; grid-template-columns: 1fr; gap: 1.5rem; max-width: 820px; margin: 0 auto; }
+    @media (min-width: 640px) { .scope-grid { grid-template-columns: 1fr 1fr; } }
+    .scope-card { background: #fff; border-radius: var(--radius-lg); padding: 2rem; border: 1px solid #E2E8F0; }
+    .scope-card-title { font-size: 0.95rem; font-weight: 700; color: var(--text-dark); margin-bottom: 1.25rem; padding-bottom: 0.75rem; }
+    .scope-card-title.yes { border-bottom: 2px solid #10B981; }
+    .scope-card-title.no  { border-bottom: 2px solid #EF4444; }
+    .scope-list { list-style: none; display: flex; flex-direction: column; gap: 0.85rem; }
+    .scope-list li { display: flex; gap: 0.65rem; align-items: flex-start; font-size: 0.93rem; color: var(--text-body); line-height: 1.45; }
+    .scope-list li .tick { font-weight: 700; margin-top: 0.05rem; flex-shrink: 0; }
+    .scope-list li .tick.yes { color: #10B981; }
+    .scope-list li .tick.no  { color: #EF4444; }
   </style>
 </head>
 <body>
@@ -646,8 +709,8 @@
         </h1>
 
         <p class="hero-sub">
-          <span data-pl>Profesjonalna strona dla lokalnej firmy — gotowa w 5–10 dni. Bez pisania tekstów, bez zdjęć, bez technikaliów. Ty rozmawiasz z klientami, resztą zajmujemy się my.</span>
-          <span data-en>A professional site for your local business — ready in 5–10 days. No copywriting, no photos needed, no technical setup. You talk to clients, we handle the rest.</span>
+          <span data-pl>Nie kupujesz projektu — kupujesz stałą obecność w sieci. Strona gotowa w kilka dni, aktualizowana kiedy trzeba, zawsze pod opieką. Bez pisania tekstów, bez technikaliów, bez niespodzianek na fakturze.</span>
+          <span data-en>You're not buying a project — you're buying an ongoing presence. Site ready in days, updated when needed, always looked after. No copywriting, no technical setup, no surprise invoices.</span>
         </p>
 
         <div id="lead-form">
@@ -690,7 +753,7 @@
           <div class="form-alts">
             <span class="form-alts-label">albo napisz bezpośrednio</span>
             <div class="form-alts-btns">
-              <a href="https://wa.me/48000000000" target="_blank" rel="noopener" class="alt-btn alt-wa">
+              <a href="https://wa.me/48000000000?text=Dzie%C5%84%20dobry!%20Chc%C4%99%20now%C4%85%20stron%C4%99%20dla%20mojej%20firmy." target="_blank" rel="noopener" class="alt-btn alt-wa">
                 💬 WhatsApp
               </a>
               <a href="tel:+48000000000" class="alt-btn alt-call">
@@ -758,8 +821,8 @@
           <span data-en>Loads in 1 second</span>
         </div>
         <p class="trust-desc">
-          <span data-pl>Netlify CDN, czysty HTML, zero WordPressa i pluginów. Większość klientów odpada po 3 sekundach ładowania — Twoja strona tego problemu nie ma.</span>
-          <span data-en>Netlify CDN, clean HTML, zero WordPress plugins. Most visitors leave after 3 seconds of loading — your site never has that problem.</span>
+          <span data-pl>Cloudflare CDN, czysty HTML, zero WordPressa i pluginów. Większość klientów odpada po 3 sekundach ładowania — Twoja strona tego problemu nie ma.</span>
+          <span data-en>Cloudflare CDN, clean HTML, zero WordPress plugins. Most visitors leave after 3 seconds of loading — your site never has that problem.</span>
         </p>
         <span class="trust-fact">
           <span data-pl>Szybsza niż 95% stron lokalnych firm</span>
@@ -802,12 +865,12 @@
       <div class="trust-card">
         <span class="trust-icon">✏️</span>
         <div class="trust-title">
-          <span data-pl>Zmiana w 15 minut</span>
-          <span data-en>Updates in 15 minutes</span>
+          <span data-pl>Wystarczy wypełnić formularz</span>
+          <span data-en>Just fill in a form</span>
         </div>
         <p class="trust-desc">
-          <span data-pl>Nowy numer telefonu, godziny urlopu, zmiana ceny — wypełniasz jeden formularz. Wdrażamy w 15 minut. Żadna agencja nie oferuje tego bez automatyzacji — my ją mamy.</span>
-          <span data-en>New phone number, holiday hours, price change — you fill one form. We deploy in 15 minutes. No agency offers this without automation — we have it.</span>
+          <span data-pl>Nowy numer telefonu, godziny urlopu, zmiana ceny — wypełniasz jeden formularz, zmiana pojawia się tego samego dnia. Jeśli coś pójdzie nie tak — cofamy do poprzedniej wersji jednym kliknięciem.</span>
+          <span data-en>New phone number, holiday hours, price change — fill one form, the change goes live the same day. If anything looks wrong — we roll back to the previous version in one click.</span>
         </p>
         <span class="trust-fact">
           <span data-pl>Plan Standard — 99 PLN/mies.</span>
@@ -831,7 +894,170 @@
         </span>
       </div>
 
+      <div class="trust-card">
+        <span class="trust-icon">📱</span>
+        <div class="trust-title">
+          <span data-pl>Działa perfekcyjnie na telefonie</span>
+          <span data-en>Perfect on every device</span>
+        </div>
+        <p class="trust-desc">
+          <span data-pl>Ponad połowa Twoich klientów wejdzie na stronę ze smartfona. Każda strona OneViz wygląda i działa tak samo dobrze na telefonie, tablecie i komputerze — bez żadnych dodatkowych ustawień.</span>
+          <span data-en>Over half your clients will visit from a phone. Every OneViz site looks and works just as well on mobile, tablet, and desktop — no extra configuration needed.</span>
+        </p>
+        <span class="trust-fact">
+          <span data-pl>Mobile-first, standard na każdej stronie</span>
+          <span data-en>Mobile-first, included on every site</span>
+        </span>
+      </div>
+
+      <div class="trust-card">
+        <span class="trust-icon">💾</span>
+        <div class="trust-title">
+          <span data-pl>Automatyczne kopie zapasowe</span>
+          <span data-en>Automatic backups</span>
+        </div>
+        <p class="trust-desc">
+          <span data-pl>Każda wersja Twojej strony jest automatycznie zapisywana. Zaszła jakaś zmiana, która Ci się nie podoba? Cofamy do poprzedniej wersji jednym kliknięciem — bez utraty żadnych danych.</span>
+          <span data-en>Every version of your site is automatically saved. A change didn't look right? We restore the previous version in one click — no data loss, no drama.</span>
+        </p>
+        <span class="trust-fact">
+          <span data-pl>Pełna historia zmian, zawsze dostępna</span>
+          <span data-en>Full version history, always available</span>
+        </span>
+      </div>
+
+      <div class="trust-card">
+        <span class="trust-icon">📱</span>
+        <div class="trust-title">
+          <span data-pl>Zarządzaj stroną z telefonu</span>
+          <span data-en>Manage your site from your phone</span>
+        </div>
+        <p class="trust-desc">
+          <span data-pl>Nowy numer, zmiana ceny, urlop — wypełniasz formularz na smartfonie, zmiana pojawia się tego samego dnia. Bez logowania, bez panelu, bez żadnej wiedzy technicznej.</span>
+          <span data-en>New number, price change, holiday hours — fill a form on your phone, the change goes live the same day. No login, no dashboard, no technical knowledge needed.</span>
+        </p>
+        <span class="trust-fact">
+          <span data-pl>60 sekund z dowolnego miejsca</span>
+          <span data-en>60 seconds from anywhere</span>
+        </span>
+      </div>
+
+      <div class="trust-card">
+        <span class="trust-icon">🤖</span>
+        <div class="trust-title">
+          <span data-pl>Widoczna dla ludzi i algorytmów</span>
+          <span data-en>Built for humans, optimized for bots</span>
+        </div>
+        <p class="trust-desc">
+          <span data-pl>Czysty, semantyczny HTML sprawia, że Google, ChatGPT i Perplexity rozumieją Twoją stronę natychmiast. Twoja firma pojawia się w odpowiedziach AI, nie tylko w wynikach wyszukiwania.</span>
+          <span data-en>Clean, semantic HTML means Google, ChatGPT, and Perplexity understand your site instantly. Your business shows up in AI answers, not just search results.</span>
+        </p>
+        <span class="trust-fact">
+          <span data-pl>AI-ready — standard na każdej stronie</span>
+          <span data-en>AI-ready — included on every site</span>
+        </span>
+      </div>
+
     </div>
+  </div>
+</section>
+
+<!-- ── AI VALUE ── -->
+<section id="ai-value">
+  <div class="container">
+
+    <div class="ai-value-header">
+      <span class="ai-value-tag">
+        <span data-pl>Twoja strona = interfejs dla AI</span>
+        <span data-en>Your site = an interface for AI</span>
+      </span>
+      <h2 class="section-headline">
+        <span data-pl>Gdy klient pyta AI o usługi w Twojej okolicy —<br>Twoja firma ma szansę być odpowiedzią</span>
+        <span data-en>When a customer asks AI about services near them —<br>your business has the chance to be the answer</span>
+      </h2>
+      <p class="lead">
+        <span data-pl>AI sięga po dane ze stron takich jak Twoja. Im lepiej jest zbudowana, tym większa szansa że pojawi się w odpowiedzi — z gotowym numerem, adresem i zakresem usług. Nie link do przeklikania. Gotowa rekomendacja.</span>
+        <span data-en>AI pulls data from sites like yours. The better it's built, the greater the chance it surfaces in the answer — with your phone number, address and services ready. Not a link to click through. A direct recommendation.</span>
+      </p>
+    </div>
+
+    <div class="ai-features">
+      <div class="ai-feature">
+        <div class="ai-feature-icon">📞</div>
+        <div class="ai-feature-title">
+          <span data-pl>Błyskawiczny kontakt</span>
+          <span data-en>Instant contact</span>
+        </div>
+        <p class="ai-feature-desc">
+          <span data-pl>Jedno tapnięcie w numer i klient już z Tobą rozmawia. Bez przepisywania, bez błędów, bez czekania.</span>
+          <span data-en>One tap on the number and the customer is already talking to you. No retyping, no mistakes, no waiting.</span>
+        </p>
+      </div>
+      <div class="ai-feature">
+        <div class="ai-feature-icon">💬</div>
+        <div class="ai-feature-title">
+          <span data-pl>WhatsApp bez barier</span>
+          <span data-en>WhatsApp, zero friction</span>
+        </div>
+        <p class="ai-feature-desc">
+          <span data-pl>Przycisk otwiera gotowy szkic wiadomości. Klient klika „Wyślij" — Ty masz lead w kieszeni.</span>
+          <span data-en>Button opens a pre-written message draft. Customer hits Send — you have the lead in your pocket.</span>
+        </p>
+      </div>
+      <div class="ai-feature">
+        <div class="ai-feature-icon">📅</div>
+        <div class="ai-feature-title">
+          <span data-pl>AI kieruje prosto do działania</span>
+          <span data-en>AI points straight to action</span>
+        </div>
+        <p class="ai-feature-desc">
+          <span data-pl>Strona jest zbudowana tak, żeby dystans między „AI poleciło" a „klient dzwoni" był jak najkrótszy.</span>
+          <span data-en>The site is built so the distance between "AI recommended" and "customer calls" is as short as possible.</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="ai-table-wrap">
+      <table class="ai-table">
+        <thead>
+          <tr>
+            <th><span data-pl>Cecha</span><span data-en>Feature</span></th>
+            <th><span data-pl>Zwykła strona</span><span data-en>Typical site</span></th>
+            <th><span data-pl>Strona zbudowana pod AI</span><span data-en>Site built for AI</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span data-pl>Widoczność</span><span data-en>Visibility</span></td>
+            <td class="old"><span data-pl>Walczysz o pozycję w Google</span><span data-en>You fight for Google rankings</span></td>
+            <td class="new"><span data-pl>Masz szansę być rekomendowany przez AI</span><span data-en>You have the chance to be recommended by AI</span></td>
+          </tr>
+          <tr>
+            <td><span data-pl>Szybkość</span><span data-en>Speed</span></td>
+            <td class="old"><span data-pl>Klient czeka — i ucieka</span><span data-en>Customer waits — and leaves</span></td>
+            <td class="new"><span data-pl>Lekka, szybka strona gotowa do akcji od pierwszego wejścia</span><span data-en>Lightweight, fast site ready for action from the first visit</span></td>
+          </tr>
+          <tr>
+            <td><span data-pl>Konwersja</span><span data-en>Conversion</span></td>
+            <td class="old"><span data-pl>Formularze, których nikt nie wypełnia</span><span data-en>Forms nobody fills in</span></td>
+            <td class="new"><span data-pl>WhatsApp i rezerwacja w kilka sekund</span><span data-en>WhatsApp and booking in a few seconds</span></td>
+          </tr>
+          <tr>
+            <td><span data-pl>Interakcja z AI</span><span data-en>AI interaction</span></td>
+            <td class="old"><span data-pl>AI może znaleźć Twoją stronę</span><span data-en>AI might find your site</span></td>
+            <td class="new"><span data-pl>AI kieruje klienta bezpośrednio do kontaktu</span><span data-en>AI points the customer directly to contact</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="ai-manifest">
+      <p>
+        <span data-pl><strong>Nasz manifest:</strong> <span>Budujemy dla ludzi, optymalizujemy pod boty. Sprawiamy, że technologia przestaje być barierą, a staje się Twoim najskuteczniejszym handlowcem.</span></span>
+        <span data-en><strong>Our manifest:</strong> <span>We build for people, optimise for bots. We make technology stop being a barrier and start being your most effective salesperson.</span></span>
+      </p>
+    </div>
+
   </div>
 </section>
 
@@ -1103,6 +1329,79 @@
   </div>
 </section>
 
+<!-- ── SCOPE ── -->
+<section id="scope">
+  <div class="container">
+    <div class="scope-header">
+      <span class="scope-tag">
+        <span data-pl>Dla kogo</span>
+        <span data-en>Who it's for</span>
+      </span>
+      <h2 class="section-headline">
+        <span data-pl>Wiemy co robimy —<br>i czego nie robimy</span>
+        <span data-en>We know what we do —<br>and what we don't</span>
+      </h2>
+      <p class="lead" style="margin-top:0.75rem;max-width:500px;margin-left:auto;margin-right:auto;">
+        <span data-pl>Ta prostota to nie ograniczenie. To powód, dla którego Twoja strona będzie szybka, tania i zawsze działająca.</span>
+        <span data-en>This simplicity isn't a limitation. It's why your site will be fast, affordable, and always on.</span>
+      </p>
+    </div>
+    <div class="scope-grid">
+
+      <div class="scope-card">
+        <div class="scope-card-title yes">
+          <span data-pl>Tworzymy strony dla…</span>
+          <span data-en>We build sites for…</span>
+        </div>
+        <ul class="scope-list">
+          <li><span class="tick yes">✓</span><span>
+            <span data-pl>Lokalnych firm usługowych — hydraulik, kosmetolog, doradca, lekarz, prawnik</span>
+            <span data-en>Local service businesses — plumber, beautician, consultant, doctor, lawyer</span>
+          </span></li>
+          <li><span class="tick yes">✓</span><span>
+            <span data-pl>Firm które chcą więcej telefonów, nie kursu z WordPress</span>
+            <span data-en>Businesses that want more phone calls, not a WordPress course</span>
+          </span></li>
+          <li><span class="tick yes">✓</span><span>
+            <span data-pl>Właścicieli którzy nie chcą dotykać kodu — ktoś inny ma to obsługiwać</span>
+            <span data-en>Owners who don't want to touch code — someone else handles it</span>
+          </span></li>
+          <li><span class="tick yes">✓</span><span>
+            <span data-pl>Stron z kilkoma sekcjami: oferta, o mnie, opinie, kontakt</span>
+            <span data-en>Sites with a handful of sections: services, about, reviews, contact</span>
+          </span></li>
+        </ul>
+      </div>
+
+      <div class="scope-card">
+        <div class="scope-card-title no">
+          <span data-pl>Nie jesteśmy dobrym wyborem, jeśli…</span>
+          <span data-en>We're not the right fit if…</span>
+        </div>
+        <ul class="scope-list">
+          <li><span class="tick no">✗</span><span>
+            <span data-pl>Potrzebujesz sklepu internetowego z koszykiem i płatnościami</span>
+            <span data-en>You need an online store with a cart and payments</span>
+          </span></li>
+          <li><span class="tick no">✗</span><span>
+            <span data-pl>Planujesz portal z dziesiątkami podstron i złożoną nawigacją</span>
+            <span data-en>You're planning a portal with dozens of subpages and complex navigation</span>
+          </span></li>
+          <li><span class="tick no">✗</span><span>
+            <span data-pl>Chcesz samodzielnie edytować stronę w panelu jak WordPress</span>
+            <span data-en>You want to self-edit your site in a WordPress-style panel</span>
+          </span></li>
+          <li><span class="tick no">✗</span><span>
+            <span data-pl>Szukasz aktywnych kampanii pozycjonowania, Google Ads lub obsługi social media</span>
+            <span data-en>You're looking for active ranking campaigns, Google Ads, or social media management</span>
+          </span></li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 <!-- ── PROGRAM PILOTAŻOWY ── -->
 <section id="program">
   <div class="container">
@@ -1178,7 +1477,15 @@
         <span data-pl>Zgłoś się →</span>
         <span data-en>Get started →</span>
       </a>
+      <p style="text-align:center;font-size:0.8rem;color:var(--text-muted);margin-top:1.25rem;line-height:1.6;">
+        <span data-pl>+ Hosting i utrzymanie od 49 PLN/mies. — plan dopasowujemy podczas rozmowy.</span>
+        <span data-en>+ Hosting & maintenance from 49 PLN/mo. — we tailor the plan on the call.</span>
+      </p>
     </div>
+    <p style="text-align:center;margin-top:2.5rem;font-size:0.875rem;color:var(--text-muted);max-width:560px;margin-left:auto;margin-right:auto;line-height:1.7;">
+      <span data-pl><strong style="color:var(--text-body);">Dlaczego abonament, a nie jednorazowa płatność?</strong> Bo strona to serwis, nie projekt. Hosting, SSL, aktualizacje, kopie zapasowe — inne firmy doliczają to po wdrożeniu, z zaskoczenia. U nas jedna miesięczna opłata zawiera wszystko. Zero niespodzianek po roku.</span>
+      <span data-en><strong style="color:var(--text-body);">Why a subscription and not a one-off?</strong> Because a website is a service, not a project. Hosting, SSL, updates, backups — other providers add these after launch, as surprises. With us, one monthly fee covers everything. Zero surprises after year one.</span>
+    </p>
   </div>
 </section>
 
@@ -1218,8 +1525,8 @@
           <span class="faq-icon">+</span>
         </button>
         <div class="faq-answer">
-          <span data-pl>W planie Standard (99 PLN/mies.) — w ciągu 15 minut od przesłania formularza zmian. Wypełniasz jeden formularz, my wdrażamy. Nie musisz pisać do nas na WhatsApp ani czekać na odpowiedź.</span>
-          <span data-en>On the Standard plan (99 PLN/mo.) — within 15 minutes of submitting the update form. You fill in one form, we deploy. No WhatsApp messages, no waiting for a reply.</span>
+          <span data-pl>W planie Standard (99 PLN/mies.) — wypełniasz formularz zmian, zmiana pojawia się tego samego dnia. Żadnych wiadomości na WhatsApp, żadnego czekania na odpowiedź agencji. A jeśli efekt Ci się nie spodoba — cofamy do poprzedniej wersji jednym kliknięciem.</span>
+          <span data-en>On the Standard plan (99 PLN/mo.) — fill the update form, the change goes live the same day. No WhatsApp messages, no waiting for an agency to reply. If you don't like how it looks — we roll back to the previous version in one click.</span>
         </div>
       </div>
 
@@ -1237,13 +1544,25 @@
 
       <div class="faq-item">
         <button class="faq-question" aria-expanded="false">
+          <span data-pl>Czy nie taniej wziąć stronę gdzieś indziej za 500 zł?</span>
+          <span data-en>Can't I just get a site somewhere else for 500 zł?</span>
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <span data-pl>Możesz — i dostaniesz projekt gotowy za 2 tygodnie. Potem zostajesz sam: hosting osobno, SSL osobno, każda zmiana tekstu to nowe zlecenie albo samodzielna walka z kreatorem. Przy typowym utrzymaniu strony to 200–800 PLN rocznie w ukrytych kosztach, bez żadnego wsparcia. U nas płacisz raz miesięcznie i masz wszystko — łącznie z kimś, kto odbierze telefon.</span>
+          <span data-en>You can — and you'll get a project ready in 2 weeks. Then you're on your own: hosting separate, SSL separate, every text change is a new order or a fight with a page builder. Typical site maintenance runs 200–800 PLN/year in hidden costs, with no support included. With us you pay once a month and get everything — including someone who picks up the phone.</span>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
           <span data-pl>Czy strona będzie widoczna w Google?</span>
           <span data-en>Will my site show up in Google?</span>
           <span class="faq-icon">+</span>
         </button>
         <div class="faq-answer">
-          <span data-pl>Tak. Każda strona ma poprawne meta tagi, tytuł i opis zoptymalizowane pod lokalne frazy (np. "doradca finansowy Kraków"). W pakiecie Growth dodajemy Google Analytics i Search Console — widzisz ile osób trafia na stronę i skąd.</span>
-          <span data-en>Yes. Every site gets proper meta tags, title and description optimised for local phrases (e.g. "financial advisor Kraków"). The Growth package includes Google Analytics and Search Console — you see exactly how many people visit and where from.</span>
+          <span data-pl>Tak. Każda strona ma wbudowane techniczne SEO — meta tagi, tytuł i opis zoptymalizowane pod lokalne frazy (np. "doradca finansowy Kraków"), szybkość ładowania i certyfikat SSL. W pakiecie Growth dodajemy Google Analytics i Search Console — widzisz ile osób trafia na stronę i skąd.</span>
+          <span data-en>Yes. Every site includes technical SEO built in — meta tags, title and description optimised for local phrases (e.g. "financial advisor Kraków"), fast load speed, and SSL. The Growth package adds Google Analytics and Search Console — you see exactly how many people visit and where from.</span>
         </div>
       </div>
 
@@ -1256,6 +1575,30 @@
         <div class="faq-answer">
           <span data-pl>Nie. Podajesz link do starej strony w formularzu — AI wyciągnie z niej dane kontaktowe, usługi i opisy. Zaczynamy od tego co już masz, poprawiamy resztę. Stara strona działa do momentu aż nowa jest gotowa.</span>
           <span data-en>No. Share your current site URL in the form — AI extracts your contact details, services and descriptions from it. We start from what you already have and improve the rest. Your old site stays live until the new one is ready.</span>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          <span data-pl>Czy będę miał firmowy adres e-mail?</span>
+          <span data-en>Will I get a business email address?</span>
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <span data-pl>Tak. Pomagamy ustawić adres w stylu kontakt@twojafirma.pl — wiadomości trafiają prosto na Twojego Gmaila. Żadnych nowych haseł, żadnych nowych skrzynek do sprawdzania. Zero dodatkowych kosztów.</span>
+          <span data-en>Yes. We help you set up an address like kontakt@yourcompany.pl — messages land straight in your Gmail. No new passwords, no new inboxes to check. Zero extra cost.</span>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question" aria-expanded="false">
+          <span data-pl>Co jeśli zmienię system rezerwacji?</span>
+          <span data-en>What if I switch my booking system?</span>
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <span data-pl>Strona to telewizor — system rezerwacji to kanał. Możesz zmienić kanał bez kupowania nowego telewizora. Używasz Booksy dziś, jutro przechodzisz na Calendly — podmieniamy link, strona wygląda tak samo. Żadnego przebudowywania, żadnych dodatkowych kosztów.</span>
+          <span data-en>The site is the TV — your booking system is the channel. You can switch channels without buying a new TV. Using Booksy today, moving to Calendly tomorrow — we swap the link, the site looks exactly the same. No rebuilding, no extra cost.</span>
         </div>
       </div>
 
@@ -1278,7 +1621,7 @@
 
 <!-- ── STICKY MOBILE CTA ── -->
 <div class="sticky-cta" aria-label="Szybki kontakt">
-  <a href="https://wa.me/48000000000" target="_blank" rel="noopener" class="sticky-wa btn">💬 WhatsApp</a>
+  <a href="https://wa.me/48000000000?text=Dzie%C5%84%20dobry!%20Chc%C4%99%20now%C4%85%20stron%C4%99%20dla%20mojej%20firmy." target="_blank" rel="noopener" class="sticky-wa btn">💬 WhatsApp</a>
   <a href="tel:+48000000000" class="sticky-call btn">📞 <span data-pl>Zadzwoń</span><span data-en>Call</span></a>
 </div>
 

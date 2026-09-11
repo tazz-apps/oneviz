@@ -10,12 +10,68 @@ The difference: a freelancer delivers projects. A pipeline delivers products.
 - 3 HTML templates with 34 variables ✓
 - Content collection form (Tally) ✓
 - Maintenance update form ✓
-- Scraper: URL → Netlify preview → cold email ✓
+- Scraper: URL → Cloudflare Pages deploy → cold email ✓
 - Demo site live ✓
 - Manual delivery: ~3–5 hours per site
 
 Bottleneck: content collection and manual template fill.
 Revenue ceiling at this level: ~10–15 sites/month solo.
+
+---
+
+## Level 2.5 — Delivery Infrastructure (before client #1)
+*Foundational systems that must exist before the first paying client. Without these, the productized service model doesn't hold — you're running a manual agency.*
+
+### Tally → Webhook → Rebuild pipeline
+The automation that makes updates hands-free for you.
+
+```
+Client fills update form (magic link → their pre-filled Tally form)
+    ↓
+Tally webhook → endpoint receives updated variables JSON
+    ↓
+Script overwrites client's variables file
+    ↓
+Cloudflare Pages deploy hook triggers rebuild (~30 seconds)
+    ↓
+Site updated — no human in the loop
+```
+
+**Stepping stone (if full pipeline not ready for client #1):** Tally webhook → WhatsApp notification to you → manually trigger Cloudflare Pages rebuild. One click on your side. Zero friction for the client.
+
+**Client-facing:** Each client gets a unique magic link (`oneviz.pl/u/kowalski`) that redirects to their pre-filled Tally form. No login, no panel, no password.
+
+### Cloudinary image pipeline
+All client images go through Cloudinary. Template references Cloudinary URL with transformation params:
+```
+https://res.cloudinary.com/oneviz/image/upload/w_1200,h_600,c_fill,f_auto,q_auto/slug-hero.jpg
+```
+Client sends 5MB WhatsApp photo → visitors receive ~80KB WebP. Free tier covers hundreds of clients.
+
+### Payments infrastructure
+Stripe for subscription billing + Fakturownia for auto-generated faktura VAT. Never invoice manually.
+Decide brutto pricing before client #1 — never change it after going live.
+
+### Domain tier model
+Four options, communicated clearly at the sales stage:
+
+| Tier | Who manages domain | Cost to client |
+|---|---|---|
+| No custom domain | You (Cloudflare Pages subdomain) | 0 PLN — pilot only |
+| Client's domain, DNS delegation | Client (their registrar) | Their registrar fees |
+| Transfer to your account | You | Add-on fee |
+| You register new domain | You | Included in premium tier |
+
+**Default:** DNS delegation. Client keeps domain ownership. You change DNS records, nothing else. No invoice from you for domain, no renewal risk.
+
+### Maintenance scope definition
+The template is the contract. Communicate this at onboarding. Never negotiate it per-client.
+
+**Standard update (included, automated):** Any content within the template's fixed sections — all 34 {{VARIABLES}}. Includes personal sections: philosophy statement, "sposób w jaki pracujemy," testimonials, team bio, service descriptions, prices, contact details, photos.
+
+**Structural change (quoted separately):** Adding or removing a section, swapping templates, adding a new page, anything outside existing {{VARIABLES}}.
+
+**Client-facing rule:** "Wszystko co jest na Twojej stronie — możesz zmienić kiedy chcesz, bez dopłat. Jeśli chcesz dodać coś nowego co teraz nie istnieje — wyceniamy oddzielnie."
 
 ---
 
@@ -58,6 +114,7 @@ Why it matters: cold outreach only works if the demo looks good. Need to validat
 - [ ] Run on 3 different site types (static, Wix, WordPress)
 - [ ] Note which types extract well vs poorly
 - [ ] Add extraction quality to cold email decision (don't send weak demos)
+- [ ] Add `--source=facebook` mode: client pastes Facebook page text → LLM extracts structured JSON (phone, description, hours, services, reviews). Extends reach to businesses with no scrapeable website.
 
 ### Google Places API pre-fill
 Client types their business name → Places API finds them → auto-fills phone, address, category, reviews.
@@ -146,8 +203,8 @@ No response → wait 3 days → Email 2: demo link
 > Temat: [Nazwa firmy] — przygotowałem podgląd
 >
 > Dzień dobry,
-> pisałem kilka dni temu o [_issue 1].
-> W międzyczasie przygotowałem wstępny projekt:
+> kilka dni temu pisałem o problemach na Twojej stronie.
+> W międzyczasie przygotowałem podgląd jak to mogłoby wyglądać:
 >
 > 👉 [Netlify preview URL]
 >
@@ -163,6 +220,16 @@ Set 3-day phone reminder. No reply → send Email 2 with demo link.
 
 **Phase 2 (automated):** Airtable status field: `scraped` → `email1_sent` → `demo_sent` → `responded` → `closed`.
 Resend handles scheduled Email 2 on day 3.
+
+### Partner / referral program
+Local accountants and designers already have trust with your target clients. A 20% referral fee on first payment (≈ 100 PLN at 499 PLN pilot price) converts them into a zero-cost sales channel.
+
+Why it works: a hydraulik trusts his accountant's recommendation more than any cold email. One warm referral closes faster than ten cold outreach attempts.
+
+Target partners: biura rachunkowe, local graphic designers, IT support shops, business consultants in Kraków.
+- [ ] Draft one-page referral partner agreement
+- [ ] Define referral tracking (unique UTM link or referral code per partner)
+- [ ] First outreach: 3 local accountants in Kraków
 
 ---
 
