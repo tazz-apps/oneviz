@@ -5,6 +5,16 @@
 
 ---
 
+## Website review — 17 November 2026
+
+- [x] Local landing-page revision: actual Natalia concept screenshot and bundled example, explicit illustrative-data labels, simpler hero and one primary CTA, form below the offer, visible 499 zł build + 49 zł hosting / 99 zł Standard distinction in PL/EN.
+- [x] Removed placeholder phone/WhatsApp/email destinations and the unconfigured analytics script from the storefront; removed unsupported speed comparisons and live slot counter. Retained the documented first-five-client pilot conditions.
+- [ ] Launch gate: confirm real business contact details; configure and verify form delivery on the chosen host. Current form retains Netlify integration attributes; Cloudflare Pages needs a working submission backend. Local static preview does not deliver inquiries.
+- [ ] Confirm current pilot availability and commercial terms before publication.
+- [ ] Add an approved founder name, short introduction and optional real portrait. No identity or biography was invented.
+- [ ] Replace Natalia with the Bogdan concept if its source and permission to show it are provided. Bundled Natalia example is illustrative, not a client case study.
+- [ ] Configure a real analytics project if needed. The source demo remains unchanged; the website ships its own labelled copy.
+
 ## 🔴 Before First Client (Critical Path)
 
 These block the first sale. Do before sending any cold outreach.
@@ -14,15 +24,15 @@ These block the first sale. Do before sending any cold outreach.
 - [ ] **Scout first write** — `node scraper/scout.js --city="Kraków" --category="fryzjer"`. Inspect `scraper/leads.json`. Sanity-check 5–10 leads before using at scale.
 
 - [ ] **Domain** — register `oneviz.pl` (or alternative). Update `canonical` in `website/index.html`
-- [ ] **Contact email** — replace `kontakt@oneviz.pl` placeholder in website footer with real email
-- [ ] **Phone / WhatsApp numbers** — replace `+48000000000` in two places: sticky bar CTA + WhatsApp button (`wa.me/48000000000`). Both in `website/index.html`
+- [ ] **Contact email** — confirm real business email, then add it to the website footer. Placeholder link removed on 2026-11-17.
+- [ ] **Phone / WhatsApp numbers** — confirm real business numbers, then restore direct contact actions in `website/index.html`. Placeholder destinations were removed on 2026-11-17.
 - [ ] **Netlify token** — add `nfp_...` to `scraper/.env` (NETLIFY_API_TOKEN). Only needed as fallback via `--deploy-netlify`. Low priority.
-- [ ] **Microsoft Clarity** — create free account at clarity.microsoft.com, set up project, replace `CLARITY_PROJECT_ID` placeholder in:
-  - `website/index.html`
+- [ ] **Microsoft Clarity** — create an account and real project ID; restore the storefront analytics snippet only when configured. Templates still need their `CLARITY_PROJECT_ID` placeholders replaced:
+  - `website/index.html` (storefront placeholder snippet removed; add only after project setup)
   - `templates/dark-pro/index.html`
   - `templates/light-minimal/index.html`
   - `templates/bold-color/index.html`
-- [ ] **Natalia demo URL** — deploy Natalia demo with `--deploy` → get `*.pages.dev` URL → replace placeholder in `website/index.html`
+- [x] **Natalia demo URL** — storefront links to its bundled, explicitly labelled concept at `website/examples/natalia/` (2026-11-17); no external demo deployment needed for local review.
 - [ ] **Natalia brief** — fill in real contact info, services, bio in `demo/natalia/index.html` (currently has placeholder data)
 - [ ] **Tally forms** — build Form 1 (onboarding) and Form 2 (maintenance updates) manually using spec in `tally-forms.md`
 - [ ] **Cloudinary** — create free account at cloudinary.com. Add Cloudinary URL pattern (`w_1200,h_600,c_fill,f_auto,q_auto`) to all 3 templates. Solves WhatsApp photo quality and PageSpeed permanently.

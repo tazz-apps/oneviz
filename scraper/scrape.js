@@ -7,11 +7,13 @@
  *   1. Fetch HTML from target URL
  *   2. Send to Claude API → extract business data as JSON ({{VARIABLE}} keys)
  *   3. Load template, replace all {{VARIABLES}}
- *   4. Create Netlify site + deploy
+ *   4. Deploy to Cloudflare Pages (--deploy), Netlify fallback (--deploy-netlify), or save locally
  *   5. Print preview URL + cold email draft
  *
- * Requires env vars: NETLIFY_API_TOKEN + at least one of GROQ_API_KEY, ANTHROPIC_API_KEY
+ * Requires env vars in scraper/.env: CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID,
+ * and at least one of GROQ_API_KEY, ANTHROPIC_API_KEY
  * LLM order: Groq (free tier, primary) → Claude (fallback)
+ * Fallback deploy: NETLIFY_API_TOKEN (optional, --deploy-netlify flag)
  */
 
 const https = require("https");
@@ -20,27 +22,49 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
+// ── Load .env ─────────────────────────────────────────────────────────────────
+
+const envPath = path.join(__dirname, ".env");
+if (fs.existsSync(envPath)) {
+  fs.readFileSync(envPath, "utf8").split("\n").forEach((line) => {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) return;
+    const eq = trimmed.indexOf("=");
+    if (eq === -1) return;
+    const k = trimmed.slice(0, eq).trim();
+    const v = trimmed.slice(eq + 1).trim();
+    if (k && !(k in process.env)) process.env[k] = v;
+  });
+}
+
 // ── Config ────────────────────────────────────────────────────────────────────
 
-const ANTHROPIC_API_KEY = process.env.ANTHROPIC_API_KEY;
-const GROQ_API_KEY      = process.env.GROQ_API_KEY;
-const NETLIFY_API_TOKEN = process.env.NETLIFY_API_TOKEN;
+const ANTHROPIC_API_KEY      = process.env.ANTHROPIC_API_KEY;
+const GROQ_API_KEY           = process.env.GROQ_API_KEY;
+const NETLIFY_API_TOKEN      = process.env.NETLIFY_API_TOKEN;
+const CLOUDFLARE_API_TOKEN   = process.env.CLOUDFLARE_API_TOKEN;
+const CLOUDFLARE_ACCOUNT_ID  = process.env.CLOUDFLARE_ACCOUNT_ID;
 
 const args = process.argv.slice(2);
 const targetUrl = args.find((a) => !a.startsWith("--"));
 const styleFlag = args.find((a) => a.startsWith("--style="));
 const style = styleFlag ? styleFlag.split("=")[1] : "dark-pro";
-const DEPLOY = args.includes("--deploy"); // explicit opt-in — costs Netlify credits
+const DEPLOY         = args.includes("--deploy");          // Cloudflare Pages (primary)
+const DEPLOY_NETLIFY = args.includes("--deploy-netlify");  // Netlify fallback
 
 const VALID_STYLES = ["dark-pro", "light-minimal", "bold-color"];
 
 if (!targetUrl) {
-  console.error("Usage: node scrape.js <url> [--style dark-pro|light-minimal|bold-color] [--deploy]");
+  console.error("Usage: node scrape.js <url> [--style dark-pro|light-minimal|bold-color] [--deploy] [--deploy-netlify]");
   process.exit(1);
 }
 
-if (DEPLOY && !NETLIFY_API_TOKEN) {
-  console.error("Missing env var: NETLIFY_API_TOKEN (required for --deploy)");
+if (DEPLOY && (!CLOUDFLARE_API_TOKEN || !CLOUDFLARE_ACCOUNT_ID)) {
+  console.error("Missing env vars: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (required for --deploy)");
+  process.exit(1);
+}
+if (DEPLOY_NETLIFY && !NETLIFY_API_TOKEN) {
+  console.error("Missing env var: NETLIFY_API_TOKEN (required for --deploy-netlify)");
   process.exit(1);
 }
 if (!GROQ_API_KEY && !ANTHROPIC_API_KEY) {
@@ -107,6 +131,13 @@ function apiPut(url, headers, rawBuffer) {
   return request(url, {
     method: "PUT",
     headers: { "Content-Type": "application/octet-stream", "Content-Length": rawBuffer.length, ...headers },
+  }, rawBuffer);
+}
+
+function apiPostRaw(url, headers, rawBuffer) {
+  return request(url, {
+    method: "POST",
+    headers: { "Content-Length": rawBuffer.length, ...headers },
   }, rawBuffer);
 }
 
@@ -359,13 +390,38 @@ const CATEGORY_PROMPTS = {
   },
 };
 
+// Stock photos per category — resolved at scrape time so the URL embedded in HTML is stable
+const STOCK_PHOTOS = {
+  rzemiosło:   "https://source.unsplash.com/400x500/?craftsman,tools,workshop",
+  usługi:      "https://source.unsplash.com/400x500/?professional,business,portrait",
+  uroda:       "https://source.unsplash.com/400x500/?beauty,salon,hairdresser",
+  gastronomia: "https://source.unsplash.com/400x500/?chef,cook,restaurant",
+  handel:      "https://source.unsplash.com/400x500/?shop,store,retail",
+  default:     "https://source.unsplash.com/400x500/?professional,portrait,person",
+};
+
+// Follow one redirect hop to stabilise the URL — source.unsplash.com redirects to a specific photo CDN URL
+function resolveRedirect(url) {
+  return new Promise((resolve) => {
+    const mod = url.startsWith("https") ? https : http;
+    mod.get(url, (res) => {
+      res.resume();
+      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+        resolve(res.headers.location);
+      } else {
+        resolve(url);
+      }
+    }).on("error", () => resolve(url));
+  });
+}
+
 const TONE_PROMPTS = {
   casual: {
     label: "Casual",
-    greeting: (first) => `Hej ${first},`,
+    greeting: (first) => `Dzień dobry ${first},`,
     opener: (n) => `zerknąłem na Twoją stronę i znalazłem ${n} ${n === 1 ? "rzecz" : "rzeczy"} które tracą klientów:`,
     followup: (first, issue, url) =>
-      `Hej ${first},\n\npisałem kilka dni temu o ${issue}.\nPrzygotowałem wstępny projekt:\n\n👉 ${url}\n\n30 sekund żeby rzucić okiem.\nJeśli coś Cię zainteresuje — zadzwoń: [Twój numer]\n\n[Twoje imię]`,
+      `Dzień dobry ${first},\n\nkilka dni temu pisałem o problemach na Twojej stronie.\nPrzygotowałem podgląd jak to mogłoby wyglądać:\n\n👉 ${url}\n\n30 sekund żeby rzucić okiem.\nJeśli coś Cię zainteresuje — zadzwoń: [Twój numer]\n\n[Twoje imię]`,
     emailGuidance: "Match the owner's casual, direct tone. Use 'Ty' form. Short sentences. No corporate language.",
   },
   warm: {
@@ -373,7 +429,7 @@ const TONE_PROMPTS = {
     greeting: (first) => `Dzień dobry ${first},`,
     opener: (n) => `przejrzałem stronę i znalazłem ${n} ${n === 1 ? "rzecz" : "rzeczy"} które tracą klientów:`,
     followup: (first, issue, url) =>
-      `Dzień dobry ${first},\n\npisałem kilka dni temu o ${issue}.\nW międzyczasie przygotowałem wstępny projekt:\n\n👉 ${url}\n\nZajmuje 30 sekund żeby rzucić okiem.\nJeśli coś zainteresuje — zadzwoń: [Twój numer]\n\n[Twoje imię]`,
+      `Dzień dobry ${first},\n\nkilka dni temu pisałem o problemach na Twojej stronie.\nW międzyczasie przygotowałem podgląd:\n\n👉 ${url}\n\nZajmuje 30 sekund żeby rzucić okiem.\nJeśli coś zainteresuje — zadzwoń: [Twój numer]\n\n[Twoje imię]`,
     emailGuidance: "Friendly but professional. Use 'Ty' form. Warm, approachable tone.",
   },
   formal: {
@@ -381,7 +437,7 @@ const TONE_PROMPTS = {
     greeting: (first) => `Dzień dobry,`,
     opener: (n) => `przejrzałem Państwa stronę i zidentyfikowałem ${n} ${n === 1 ? "obszar wymagający" : "obszary wymagające"} poprawy:`,
     followup: (first, issue, url) =>
-      `Dzień dobry,\n\nkilka dni temu pisałem o ${issue}.\nPrzygotowałem wstępny projekt strony:\n\n👉 ${url}\n\nZapraszam do zapoznania się.\nW razie pytań — proszę o kontakt: [Twój numer]\n\n[Twoje imię]`,
+      `Dzień dobry,\n\nkilka dni temu pisałem o problemach na Państwa stronie.\nPrzygotowałem wstępny podgląd:\n\n👉 ${url}\n\nZapraszam do zapoznania się.\nW razie pytań — proszę o kontakt: [Twój numer]\n\n[Twoje imię]`,
     emailGuidance: "Professional and respectful. Use 'Pan/Pani' or impersonal form. Full sentences.",
   },
 };
@@ -576,7 +632,7 @@ async function extractData(sliced, pre) {
     );
   }
 
-  return { data, issues, confidence, tone };
+  return { data, issues, confidence, tone, category };
 }
 
 // ── Step 3: Fill template ─────────────────────────────────────────────────────
@@ -590,11 +646,7 @@ function fillTemplate(templateHtml, data) {
   return html;
 }
 
-// ── Step 4: Deploy to Netlify ─────────────────────────────────────────────────
-
-function netlifyHeaders() {
-  return { Authorization: `Bearer ${NETLIFY_API_TOKEN}` };
-}
+// ── Step 4: Deploy ────────────────────────────────────────────────────────────
 
 function slugify(name) {
   return name
@@ -604,31 +656,98 @@ function slugify(name) {
     .slice(0, 40);
 }
 
+async function deployToCloudflare(htmlContent, businessName) {
+  console.log(`\n[4/5] Deploying to Cloudflare Pages...`);
+
+  const slug = slugify(businessName || "oneviz-demo");
+  const projectName = `oneviz-${slug}-${Date.now().toString(36)}`;
+
+  // Create project
+  const createRes = await apiPost(
+    `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects`,
+    { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`, "Content-Type": "application/json" },
+    { name: projectName, production_branch: "main" }
+  );
+  if (createRes.status !== 200 && createRes.status !== 201) {
+    throw new Error(`Cloudflare create project failed: HTTP ${createRes.status}\n${createRes.body}`);
+  }
+  console.log(`      Project created: ${projectName}`);
+
+  // Upload via direct-upload (multipart form)
+  const boundary = `----CloudflareBoundary${Date.now().toString(16)}`;
+  const buf = Buffer.from(htmlContent, "utf8");
+
+  // Build multipart body: manifest part + file part
+  const manifestPart = Buffer.from(
+    `--${boundary}\r\nContent-Disposition: form-data; name="manifest"\r\nContent-Type: application/json\r\n\r\n` +
+    JSON.stringify({ "/index.html": crypto.createHash("sha256").update(buf).digest("hex") }) +
+    `\r\n`
+  );
+  const filePart = Buffer.from(
+    `--${boundary}\r\nContent-Disposition: form-data; name="/index.html"; filename="index.html"\r\nContent-Type: text/html\r\n\r\n`
+  );
+  const closing = Buffer.from(`\r\n--${boundary}--\r\n`);
+  const body = Buffer.concat([manifestPart, filePart, buf, closing]);
+
+  const uploadRes = await apiPostRaw(
+    `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${projectName}/deployments`,
+    {
+      Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}`,
+      "Content-Type": `multipart/form-data; boundary=${boundary}`,
+      "Content-Length": body.length,
+    },
+    body
+  );
+  if (uploadRes.status !== 200 && uploadRes.status !== 201) {
+    throw new Error(`Cloudflare deploy failed: HTTP ${uploadRes.status}\n${uploadRes.body}`);
+  }
+  const deployment = JSON.parse(uploadRes.body);
+
+  // Poll until ready
+  const deployId = deployment.result?.id;
+  if (!deployId) throw new Error(`Cloudflare deploy response missing id:\n${uploadRes.body}`);
+
+  process.stdout.write("      Waiting for deploy");
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    process.stdout.write(".");
+    const statusRes = await request(
+      `https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/pages/projects/${projectName}/deployments/${deployId}`,
+      { headers: { Authorization: `Bearer ${CLOUDFLARE_API_TOKEN}` } }
+    );
+    const d = JSON.parse(statusRes.body);
+    const stage = d.result?.latest_stage;
+    if (stage?.name === "deploy" && stage?.status === "success") {
+      console.log(" ready!");
+      return `https://${projectName}.pages.dev`;
+    }
+    if (stage?.status === "failure") throw new Error(`Cloudflare deploy failed: ${stage.ended_on}`);
+  }
+  throw new Error("Cloudflare deploy timed out after 60s");
+}
+
 async function deployToNetlify(htmlContent, businessName) {
-  console.log(`\n[4/5] Deploying to Netlify...`);
+  console.log(`\n[4/5] Deploying to Netlify (fallback)...`);
 
   const slug = slugify(businessName || "oneviz-demo");
   const siteName = `oneviz-${slug}-${Date.now().toString(36)}`;
 
-  // Create site
   const siteRes = await apiPost(
     "https://api.netlify.com/api/v1/sites",
-    { ...netlifyHeaders(), "Content-Type": "application/json" },
+    { Authorization: `Bearer ${NETLIFY_API_TOKEN}`, "Content-Type": "application/json" },
     { name: siteName }
   );
   if (siteRes.status !== 201 && siteRes.status !== 200) {
     throw new Error(`Netlify create site failed: HTTP ${siteRes.status}\n${siteRes.body}`);
   }
   const site = JSON.parse(siteRes.body);
-  console.log(`      Site created: ${site.ssl_url}`);
 
-  // Create deploy with SHA1 digest
   const buf = Buffer.from(htmlContent, "utf8");
   const sha1 = crypto.createHash("sha1").update(buf).digest("hex");
 
   const deployRes = await apiPost(
     `https://api.netlify.com/api/v1/sites/${site.id}/deploys`,
-    { ...netlifyHeaders(), "Content-Type": "application/json" },
+    { Authorization: `Bearer ${NETLIFY_API_TOKEN}`, "Content-Type": "application/json" },
     { files: { "/index.html": sha1 } }
   );
   if (deployRes.status !== 200 && deployRes.status !== 201) {
@@ -636,24 +755,22 @@ async function deployToNetlify(htmlContent, businessName) {
   }
   const deploy = JSON.parse(deployRes.body);
 
-  // Upload file
   const uploadRes = await apiPut(
     `https://api.netlify.com/api/v1/deploys/${deploy.id}/files/index.html`,
-    netlifyHeaders(),
+    { Authorization: `Bearer ${NETLIFY_API_TOKEN}` },
     buf
   );
   if (uploadRes.status !== 200) {
     throw new Error(`Netlify file upload failed: HTTP ${uploadRes.status}\n${uploadRes.body}`);
   }
 
-  // Poll until ready
   process.stdout.write("      Waiting for deploy");
   for (let i = 0; i < 20; i++) {
     await new Promise((r) => setTimeout(r, 3000));
     process.stdout.write(".");
     const statusRes = await request(
       `https://api.netlify.com/api/v1/deploys/${deploy.id}`,
-      { headers: netlifyHeaders() }
+      { headers: { Authorization: `Bearer ${NETLIFY_API_TOKEN}` } }
     );
     const d = JSON.parse(statusRes.body);
     if (d.state === "ready") {
@@ -662,12 +779,25 @@ async function deployToNetlify(htmlContent, businessName) {
     }
     if (d.state === "error") throw new Error(`Deploy failed: ${d.error_message}`);
   }
-  throw new Error("Deploy timed out after 60s");
+  throw new Error("Netlify deploy timed out after 60s");
 }
 
 // ── Step 5: Print results ─────────────────────────────────────────────────────
 
-function printColdEmail(data, issues, confidence, previewUrl, tone) {
+// Segment-aware pitch hints — shown to the operator, not sent to the client
+const BOOKING_HINTS = {
+  uroda:       "PITCH HINT — Uroda/Wellness: Klientki często rezerwują przez Booksy lub Calendly. Wspomnij że nowa strona może integrować się z ich systemem rezerwacji — umówienie wizyty bez dzwonienia po godzinach.",
+  usługi:      "PITCH HINT — Usługi profesjonalne: Klient może umówić bezpłatną konsultację przez stronę (Calendly, 15 min). Zamiast 'zadzwoń' — 'umów bezpłatną rozmowę' obniża próg wejścia.",
+  rzemiosło:   "PITCH HINT — Rzemiosło: Klienci dzwonią z pilnymi zleceniami. Podkreśl szybki kontakt przez telefon + WhatsApp. Booking nie jest priorytetem dla tej branży.",
+  gastronomia: "PITCH HINT — Gastronomia: Przycisk do rezerwacji stolika (Restaumatic, OpenTable) albo link do zamówień (Glovo/Wolt). Zapytaj czy już używają jakiegoś systemu.",
+  handel:      "PITCH HINT — Handel: Priorytet to kontakt i adres sklepu. Booking przydatny tylko jeśli sprzedają produkty premium wymagające konsultacji.",
+};
+
+function getBookingHint(category) {
+  return BOOKING_HINTS[category] || null;
+}
+
+function printColdEmail(data, issues, confidence, previewUrl, tone, category) {
   const name = data.FULL_NAME || "Właściciel";
   const firstName = name.split(" ")[0];
   const issueLines = issues.length
@@ -675,19 +805,20 @@ function printColdEmail(data, issues, confidence, previewUrl, tone) {
     : "• Strona wymaga odświeżenia i optymalizacji";
   const firstIssue = (issues[0] || "wygląd strony").toLowerCase();
   const t = TONE_PROMPTS[tone] || TONE_PROMPTS.warm;
-  const filled = Object.values(data).filter(Boolean).length;
   const issueCount = issues.length || 1;
-  const dataLine = `System zebrał już ${filled}/34 danych z Twojej strony — resztę uzupełniamy razem.`;
 
-  const body1 = `${t.greeting(firstName)}\n\n${t.opener(issueCount)}\n${issueLines}\n\n${dataLine}\nChcesz zobaczyć jak to mogłoby wyglądać? Odpisz lub zadzwoń: [Twój numer]\n\n[Twoje imię]`;
+  const body1 = `${t.greeting(firstName)}\n\n${t.opener(issueCount)}\n${issueLines}\n\nChcesz zobaczyć jak to mogłoby wyglądać? Odpisz lub zadzwoń: [Twój numer]\n\n[Twoje imię]`;
   const body2 = t.followup(firstName, firstIssue, previewUrl);
+
+  const hint = getBookingHint(category);
+  const hintLine = hint ? `\n💡 ${hint}\n` : "";
 
   console.log(`
 ═══════════════════════════════════════════════════════
 PREVIEW URL:   ${previewUrl}
 CONFIDENCE:    ${confidence}/100 ${confidence >= 80 ? "✓ ready to send" : "⚠ review before sending"}
 TONE:          ${t.label}
-═══════════════════════════════════════════════════════
+═══════════════════════════════════════════════════════${hintLine}
 
 STEP 1 — Send this now (issues hook, no demo link yet):
 ─────────────────────────────────────────────────────
@@ -718,7 +849,7 @@ function fmtBody(text) {
     .replace(/(\[.+?\])/g, '<span class="ph">$1</span>');
 }
 
-function writeEmailPreview(data, issues, confidence, previewUrl, tone) {
+function writeEmailPreview(data, issues, confidence, previewUrl, tone, category) {
   const name = data.FULL_NAME || "Właściciel";
   const firstName = name.split(" ")[0];
   const issueLines = issues.length
@@ -726,14 +857,10 @@ function writeEmailPreview(data, issues, confidence, previewUrl, tone) {
     : "• Strona wymaga odświeżenia i optymalizacji";
   const firstIssue = (issues[0] || "wygląd strony").toLowerCase();
   const t = TONE_PROMPTS[tone] || TONE_PROMPTS.warm;
-  const filled = Object.values(data).filter(Boolean).length;
-  const total = 34;
-  const dataLine = `System zebrał już ${filled}/${total} danych z Twojej strony — resztę uzupełniamy razem.`;
-
   const issueCount = issues.length || 1;
   const issueWord = issueCount === 1 ? "rzecz" : "rzeczy";
   const subj1 = `${name} — znaleźliśmy ${issueCount} ${issueWord} do poprawy`;
-  const body1 = `${t.greeting(firstName)}\n\n${t.opener(issueCount)}\n${issueLines}\n\n${dataLine}\nChcesz zobaczyć jak to mogłoby wyglądać? Odpisz lub zadzwoń: [Twój numer]\n\n[Twoje imię]`;
+  const body1 = `${t.greeting(firstName)}\n\n${t.opener(issueCount)}\n${issueLines}\n\nChcesz zobaczyć jak to mogłoby wyglądać? Odpisz lub zadzwoń: [Twój numer]\n\n[Twoje imię]`;
 
   const subj2 = `${name} — przygotowałem podgląd`;
   const body2 = t.followup(firstName, firstIssue, previewUrl);
@@ -741,6 +868,11 @@ function writeEmailPreview(data, issues, confidence, previewUrl, tone) {
   const badge = confidence >= 80
     ? `<span class="badge high">✓ ${confidence}/100 — ready to send</span>`
     : `<span class="badge med">⚠ ${confidence}/100 — review before sending</span>`;
+
+  const hint = getBookingHint(category);
+  const hintBlock = hint
+    ? `<div class="hint-box">💡 ${escHtml(hint)}</div>`
+    : "";
 
   const html = `<!DOCTYPE html>
 <html lang="pl">
@@ -774,6 +906,7 @@ function writeEmailPreview(data, issues, confidence, previewUrl, tone) {
   pre.body .hl{color:#f1f5f9}
   pre.body .lnk{color:#3B82F6}
   pre.body .ph{color:#475569;font-style:italic}
+  .hint-box{background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.25);border-radius:8px;padding:.75rem 1rem;font-size:.8rem;color:#FBBF24;line-height:1.6;margin-bottom:1.25rem}
 </style>
 </head>
 <body>
@@ -783,6 +916,7 @@ function writeEmailPreview(data, issues, confidence, previewUrl, tone) {
     ${badge}
   </div>
   <p class="preview-link">Preview: <a href="${previewUrl}" target="_blank">${escHtml(previewUrl)}</a></p>
+  ${hintBlock}
 
   <div class="panel">
     <div class="ph-row">
@@ -846,7 +980,14 @@ async function main() {
   const templateHtml = fs.readFileSync(TEMPLATE_PATH, "utf8");
 
   const { sliced, pre } = await fetchSite(targetUrl);
-  const { data, issues, confidence, tone } = await extractData(sliced, pre);
+  const { data, issues, confidence, tone, category } = await extractData(sliced, pre);
+
+  // Stock photo fallback — demos only. For client sites use Cloudinary (Option A) or local file (Option B).
+  if (!data.PHOTO_URL) {
+    const stockUrl = STOCK_PHOTOS[category] || STOCK_PHOTOS.default;
+    data.PHOTO_URL = await resolveRedirect(stockUrl);
+    console.log(`      Photo:      stock fallback (${category || "default"})`);
+  }
 
   console.log(`\n[3/5] Filling template...`);
   const filled = fillTemplate(templateHtml, data);
@@ -858,18 +999,19 @@ async function main() {
 
   let previewUrl;
   if (DEPLOY) {
-    console.log(`\n[4/5] Deploying to Netlify...`);
+    previewUrl = await deployToCloudflare(filled, data.FULL_NAME || data.TITLE);
+  } else if (DEPLOY_NETLIFY) {
     previewUrl = await deployToNetlify(filled, data.FULL_NAME || data.TITLE);
   } else {
     const localUrl = `file:///${localSitePath.replace(/\\/g, "/")}`;
     previewUrl = localUrl;
-    console.log(`\n[4/5] Skipping Netlify (no --deploy flag)`);
+    console.log(`\n[4/5] Skipping deploy (no --deploy flag)`);
     console.log(`      Site preview: ${localUrl}`);
     console.log(`      Run with --deploy when ready to share`);
   }
 
-  printColdEmail(data, issues, confidence, previewUrl, tone);
-  writeEmailPreview(data, issues, confidence, previewUrl, tone);
+  printColdEmail(data, issues, confidence, previewUrl, tone, category);
+  writeEmailPreview(data, issues, confidence, previewUrl, tone, category);
 }
 
 main().catch((err) => {

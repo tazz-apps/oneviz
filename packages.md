@@ -50,11 +50,31 @@ Never discount. Always raise with each stage.
 
 | Tier | Price | Includes |
 |------|-------|----------|
-| **Basic** | 49 PLN/month | Hosting on Netlify (your account), SSL auto-renewal, uptime monitoring. Site stays live, you never think about it. |
-| **Standard** | 99 PLN/month | Basic + 1 content change/month via update form — processed within 15 minutes. Phone number, holiday notice, new service, swap photo. |
-| **Pro** | 199 PLN/month | Standard + priority 24h response, SEO tweaks (meta, Search Console), monthly performance report, quarterly AI Content Refresh (AI reviews site and proposes text updates — one click for us, living site for client). |
+| **Hosting** | 49 PLN/month | Hosting on Cloudflare Pages, SSL auto-renewal, uptime monitoring. Site stays live, nothing else changes. No update support included. |
+| **Standard** | 99 PLN/month | Hosting + unlimited standard content updates via Tally form — processed the same day. Phone number, hours, prices, photos, services, personal sections. Anything within existing template variables. |
+| **Pro** | 199 PLN/month | Standard + priority same-day response, SEO tweaks (meta, Search Console), monthly performance report, quarterly AI Content Refresh (AI reviews site and proposes copy improvements — one click for us, living site for client). |
 
-**Standard "15 minutes" is the killer feature** — no competitor (freelancer or agency) can match this manually. It's only possible because changes go through OpenClaw automation on your infrastructure.
+**What counts as a standard update:** any content change within existing template sections (all {{VARIABLES}}). Phone, address, prices, service descriptions, photos, testimonials, personal quote, bio — unlimited, automated, same day.
+
+**What is a structural change (billed separately):** adding or removing a section, new page, template swap, anything outside existing {{VARIABLES}}. Quote on request.
+
+---
+
+## Maintenance Scope — Client-facing Text
+
+*Send this to every client at onboarding — WhatsApp or email, before the site goes live.*
+
+---
+
+W ramach abonamentu Standard i Pro obsługujemy wszystkie zmiany treści na stronie: numer telefonu, adres, godziny otwarcia, ceny usług, opisy, zdjęcia i opinie klientów. Wystarczy wypełnić formularz — zmiana pojawia się tego samego dnia.
+
+Czego abonament nie obejmuje: dodawanie nowych sekcji, nowych podstron, zmiana szablonu lub inne modyfikacje wykraczające poza istniejące elementy strony. Takie zmiany wyceniamy osobno.
+
+Prosta zasada: jeśli to zmiana tekstu lub zdjęcia — robimy w ramach abonamentu. Jeśli to budowanie czegoś nowego — wyceniamy przed realizacją.
+
+---
+
+**Same-day updates are the killer feature** — no competitor (freelancer or agency) can match this at this price. Only possible because changes run through automated infrastructure, not manual editing.
 
 Maintenance = recurring revenue. After 50 clients at 99 PLN avg = 4,950 PLN/month with near-zero work.
 
@@ -62,7 +82,7 @@ Maintenance = recurring revenue. After 50 clients at 99 PLN avg = 4,950 PLN/mont
 
 ## Hosting Policy
 
-Sites are hosted on your Netlify account. This is non-negotiable for standard packages — the automation (OpenClaw, AI content refresh, instant updates) only works on your infrastructure.
+Sites are hosted on your Cloudflare Pages account. This is non-negotiable for standard packages — the automation (OpenClaw, AI content refresh, instant updates) only works on your infrastructure.
 
 **If a client wants the code:** charge a Code Export Fee (1,500–2,500 PLN one-time) + include in contract: zero support, zero automation, zero guarantees on their server environment. Frame it as: *"My technology works in my ecosystem. On your server, the 15-minute update feature stops working."*
 
@@ -81,6 +101,7 @@ Most clients won't push back once they understand they're buying a service, not 
 | WhatsApp Business integration | 150 PLN |
 | Google Business profile optimization | 300 PLN |
 | Booking / calendar integration | 400–800 PLN |
+| Missed call → WhatsApp transcript (voicemail-to-text) | 79–99 PLN/month add-on |
 | Logo design | 300–800 PLN |
 | Extra page | 300–500 PLN |
 | Urgent delivery (48h) | +500 PLN |
