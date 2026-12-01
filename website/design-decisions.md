@@ -253,3 +253,20 @@ Most agencies take 3–5 business days to change a phone number. They email back
 The number one reason local business owners delay building a website is not money. It's the dread of writing about themselves. They don't know what to say, they're afraid of sounding unprofessional, and nobody has told them they don't have to. Every time the page says "you don't need to prepare texts — AI generates them from your answers," it removes a blocker that was never a real blocker — just an assumed one. Removing assumed blockers is one of the highest-leverage moves in conversion copywriting.
 
 **Post angle:** *The real reason local businesses don't have a website — it's not money.*
+
+
+---
+
+## 24. Review revision — 17 November 2026 (local only)
+
+Supersedes decisions 2, 6, 11 and 19 for the storefront: the hero now presents the offer, one callback CTA and a screenshot of the existing Natalia concept. The full callback form follows pricing and FAQ. Mobile uses the same contact action; placeholder call and WhatsApp destinations are removed until real numbers are confirmed. This reduces competing actions while keeping contact accessible.
+
+The concept is bundled under `examples/natalia/`; its data and reviews are explicitly illustrative. The screenshot is captured from that rendered copy, not generated artwork. The original `demo/natalia/index.html` is unchanged. Regenerate `assets/natalia-concept.jpg` if the bundled example changes.
+
+Pricing follows `packages.md`: 499 zł pilot build; 49 zł/month hosting, SSL and monitoring excludes content updates; Standard at 99 zł/month includes content changes within existing sections. Both costs appear together in the hero and pricing card. Removed the crossed-out price and unverified remaining-slots counter; the documented first-five-client pilot condition remains.
+
+Dark-surface notes and placeholders are brighter, keyboard focus is visible, and reduced-motion preferences are supported. The English toggle also updates document language, title and the form placeholder. No founder identity or portrait was invented.
+
+Launch remains blocked on confirmed contact details, current pilot availability and verified form delivery on the chosen host. The form retains Netlify attributes; these do not establish a working Cloudflare Pages backend. No publication or submission-delivery claim is made.
+
+Validation: rendered at 1280×900, 768×1024, 390×844 and 320×740; no horizontal document overflow in measured mobile/tablet checks. Checked Polish and English hero/pricing, mobile form, loaded concept images, primary-action scroll/focus, required-phone validity and FAQ expansion. HTML nesting, unique IDs, local assets/anchors, inline JavaScript syntax and `git diff --check` passed. Form submission/delivery was not tested and remains a launch blocker.
